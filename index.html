@@ -21,8 +21,11 @@ let mode=get('mode','hiragana'),level=Math.min(100,Math.max(10,get('kanjiLevel',
 function beep(freq=650,duration=.075,type='sine',volume=.035){if(!sound)return;try{const C=window.AudioContext||window.webkitAudioContext;const c=beep.ctx||(beep.ctx=new C());if(c.state==='suspended')c.resume();let o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,c.currentTime);g.gain.setValueAtTime(volume,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration)}catch{}}function buzz(pattern){if(vibration&&navigator.vibrate)navigator.vibrate(pattern)}
 function data(){return (mode==='hiragana'||mode==='katakana')?HIRA.map((p,i)=>[p[0],KATA[i][0]]):mode==='kanji'?K.slice(0,level).map(x=>[x[0],x[1]]):mode==='palavras'?WORDS.map(x=>[x[0],x[1]]):NUMS}
 function renderModes(){ $('modes').innerHTML='';for(const [id,label] of modes){let b=document.createElement('button');b.className='chip'+(id===mode?' active':'');b.textContent=label;b.onclick=()=>{mode=id;save('mode',mode);renderModes();newRound()};$('modes').append(b)}$('deck').classList.toggle('hidden-ui',mode!=='kanji');$('deckLabel').textContent=`Deck: ${level} de 100 kanji`; $('addTen').disabled=level>=100;$('addTen').textContent=level>=100?'100 desbloqueados':'+ 10 kanji'}
-function speakJapanese(t){
- if(!pronunciation||!('speechSynthesis' in window))return;
+function speakJapanese(t, manual=false){
+ const feedback=manual ? $('memoAudioStatus') : null;
+ function report(message){if(feedback)feedback.textContent=message}
+ if(!manual && !pronunciation)return;
+ if(!('speechSynthesis' in window)){report('A pronúncia não está disponível neste navegador.');return}
  let reading=t.label;
  if(mode==='kanji'){
    let item=K.find(x=>x[0]===t.label);
@@ -35,7 +38,7 @@ function speakJapanese(t){
    let item=NUMS.find(x=>x[1]===t.label);
    if(item)reading=item[0];
  }
- try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(reading);u.lang='ja-JP';u.rate=.82;u.pitch=1;let v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('ja'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+ try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(reading);u.lang='ja-JP';u.rate=.82;u.pitch=1;let v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('ja'));if(v)u.voice=v;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))report('Não foi possível reproduzir a voz japonesa neste aparelho.')};u.onstart=()=>report('Ouvindo: '+reading);report('Leitura: '+reading);speechSynthesis.speak(u)}catch(e){report('Não foi possível iniciar a pronúncia.')}
 }
 const MEMOS={
 '日':['☀️ Sol','O retângulo representa o disco solar.','日本 (にほん) · Japão'],
@@ -79,9 +82,9 @@ function showMemo(k){
  const m=MEMOS[k[0]];box.hidden=false;
  const readings=k[2].split('・');
  const readingLine=readings.length>1?`<div><strong>Leituras possíveis:</strong> ${readings[0]} (on'yomi) · ${readings[1]} (kun'yomi, pode ser parcial)</div>`:`<div><strong>Leitura:</strong> ${k[2]}</div>`;
- box.innerHTML=`<button type="button" class="glyph" id="memoGlyph" aria-label="Ouvir ${k[0]}">${k[0]}</button><strong>${k[1]}</strong>${readingLine}`+
+ box.innerHTML=`<button type="button" class="glyph" id="memoGlyph" aria-label="Ouvir ${k[0]}">${k[0]}</button><strong>${k[1]}</strong><div id="memoAudioStatus" aria-live="polite">Toque no kanji para ouvir</div>${readingLine}`+
  (m?`<div>${m[0]} — ${m[1]}</div><div style="color:#a7bcbf">${m[2]}</div>`:'<div>Observe os traços e associe a forma ao significado.</div>');
- $('memoGlyph').onclick=()=>speakJapanese({label:k[0],side:1});
+ $('memoGlyph').onclick=()=>speakJapanese({label:k[0],side:1},true);
 }
 function newRound(){showMemo(null);document.body.classList.toggle('kanji-mode',mode==='kanji');clearInterval(timer);paused=false;locked=false;selected=null;matched=0;combo=0;round++;started=Date.now();$('combo').textContent='🟢 COMBO ×0';$('status').textContent=(mode==='hiragana'||mode==='katakana')?'Katakana à esquerda · Hiragana à direita':'Selecione um cartão de cada coluna.';
  let pool=shuffle(data()).slice(0,5);
