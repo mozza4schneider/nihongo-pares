@@ -77,6 +77,17 @@ const MEMOS={
 '正':['✔️ Correto','Use a referência dos cinco traços, um a um, para fixar a forma.','正しい (ただしい) · correto'],
 '安':['🏠 Tranquilo','<span class="component">宀</span> (teto) + <span class="component">女</span> (mulher): associação histórica; não é uma definição literal.','安い (やすい) · barato']
 };
+const memoPlayer = new Audio();
+function playMemoReading(glyph) {
+ const player = memoPlayer;
+ player.pause();
+ if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+ const path = './audio/' + glyph.codePointAt(0).toString(16) + '.wav';
+ player.src = path;
+ player.play().catch(error => {
+   if (error.name !== 'AbortError') speakJapanese({label:glyph, side:1}, true);
+ });
+}
 function showMemo(k){
  const box=$('mnemonic');if(!k){box.hidden=true;return}
  const m=MEMOS[k[0]];box.hidden=false;
@@ -84,7 +95,7 @@ function showMemo(k){
  const readingLine=readings.length>1?`<div><strong>Leituras possíveis:</strong> ${readings[0]} (on'yomi) · ${readings[1]} (kun'yomi, pode ser parcial)</div>`:`<div><strong>Leitura:</strong> ${k[2]}</div>`;
  box.innerHTML=`<button type="button" class="glyph" id="memoGlyph" aria-label="Ouvir ${k[0]}">${k[0]}</button><strong>${k[1]}</strong><span id="memoAudioStatus" role="status"></span>${readingLine}`+
  (m?`<div>${m[0]} — ${m[1]}</div><div style="color:#a7bcbf">${m[2]}</div>`:'<div>Observe os traços e associe a forma ao significado.</div>');
- $('memoGlyph').onclick=()=>speakJapanese({label:k[0],side:1},true);
+ $('memoGlyph').onclick=()=>playMemoReading(k[0]);
 }
 function newRound(){showMemo(null);document.body.classList.toggle('kanji-mode',mode==='kanji');clearInterval(timer);paused=false;locked=false;selected=null;matched=0;combo=0;round++;started=Date.now();$('combo').textContent='🟢 COMBO ×0';$('status').textContent=(mode==='hiragana'||mode==='katakana')?'Katakana à esquerda · Hiragana à direita':'Selecione um cartão de cada coluna.';
  let pool=shuffle(data()).slice(0,5);
