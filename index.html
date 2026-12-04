@@ -7,6 +7,7 @@ body.kanji-mode .tile[data-side="1"].correct{color:#c1f77a}
 body.kanji-mode .tile[data-side="1"].wrong{color:#ffb0b5}
 @media(max-width:390px){body.kanji-mode :is(.tile[data-side="1"], #memoGlyph){font-size:clamp(52px,15vw,70px)}}
 .mnemonic{margin-top:13px;padding:12px 15px;border:2px solid #38565a;border-radius:15px;background:#182d2d;font-size:15px;line-height:1.5}.mnemonic strong{color:#b9e971}.mnemonic .component{color:#8ed4f5;font-weight:850}.mnemonic[hidden]{display:none}.mnemonic .glyph{font-family:inherit;border:0;background:transparent;color:#f8d27a;cursor:pointer;vertical-align:middle;margin-right:8px;touch-action:manipulation}.mnemonic .glyph:active{transform:scale(.96)}
+body.kana-mode .tile{font-size:clamp(40px,10vw,58px);line-height:1.15}
 </style></head><body><main><div class="top"><button class="gear" id="settingsBtn" aria-label="Configurações">⚙</button><div class="progress"><div class="fill" id="fill"></div></div><span class="clock" id="clock">⏱ 0:00</span></div><h1 class="title">Combine os pares:</h1><div class="combo" id="combo">🟢 COMBO ×0</div><div class="modebar" id="modes"></div><div class="deck hidden-ui" id="deck"><span id="deckLabel"></span><button id="addTen">+ 10 kanji</button></div><div class="board" id="board"></div><div class="mnemonic" id="mnemonic" hidden aria-live="polite"></div><div class="footer" id="status">Toque em dois cartões para formar um par.</div></main><div class="overlay hidden-ui" id="overlay"><div class="panel" id="panel"></div></div>
 <script>
 const HIRA='あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:wo ん:n が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo だ:da ぢ:ji づ:zu で:de ど:do ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po'.split(' ').map(s=>s.split(':'));
@@ -97,7 +98,7 @@ function showMemo(k){
  (m?`<div>${m[0]} — ${m[1]}</div><div style="color:#a7bcbf">${m[2]}</div>`:'<div>Observe os traços e associe a forma ao significado.</div>');
  $('memoGlyph').onclick=()=>playMemoReading(k[0]);
 }
-function newRound(){showMemo(null);document.body.classList.toggle('kanji-mode',mode==='kanji');clearInterval(timer);paused=false;locked=false;selected=null;matched=0;combo=0;round++;started=Date.now();$('combo').textContent='🟢 COMBO ×0';$('status').textContent=(mode==='hiragana'||mode==='katakana')?'Katakana à esquerda · Hiragana à direita':'Selecione um cartão de cada coluna.';
+function newRound(){showMemo(null);document.body.classList.toggle('kanji-mode',mode==='kanji');document.body.classList.toggle('kana-mode',mode==='hiragana'||mode==='katakana');clearInterval(timer);paused=false;locked=false;selected=null;matched=0;combo=0;round++;started=Date.now();$('combo').textContent='🟢 COMBO ×0';$('status').textContent=(mode==='hiragana'||mode==='katakana')?'Katakana à esquerda · Hiragana à direita':'Selecione um cartão de cada coluna.';
  let pool=shuffle(data()).slice(0,5);
  let left=shuffle(pool.map((p,i)=>({id:i,side:0,label:p[1]})));
  let right=shuffle(pool.map((p,i)=>({id:i,side:1,label:p[0]})));
