@@ -1,24 +1,17 @@
 {
   "name": "Nihongo Pares",
   "short_name": "Nihongo",
+  "description": "Pares de hiragana, katakana, kanji, palavras e números com pronúncia japonesa.",
+  "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101f20",
-  "theme_color": "#101f20",
-  "description": "Treino de pares japonês com kanji, hiragana e katakana",
+  "orientation": "portrait",
+  "background_color": "#11141b",
+  "theme_color": "#11141b",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
